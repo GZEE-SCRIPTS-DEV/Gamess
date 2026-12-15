@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Low-Poly City</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="top"><div id="money">$0</div><div id="stars"></div><div id="clock">08:00</div></div>
+  <div id="mission"></div>
+  <canvas id="map" width="160" height="160"></canvas>
+  <div id="bars">
+    <div class="bar"><i id="hp"></i></div>
+    <div id="wpn"></div>
+    <div id="veh"></div>
+  </div>
+  <div id="cross"></div>
+  <div id="prompt"></div>
+  <div id="msg"></div>
+  <div id="hit"></div>
+</div>
+
+<div id="inv" class="panel hidden"></div>
+<div id="shop" class="panel hidden"></div>
+
+<div id="start">
+  <h1>LOW-POLY CITY</h1>
+  <p class="sub">Mundo aberto 3D · Three.js</p>
+  <div class="keys">
+    <b>WASD</b> mover · <b>Mouse</b> câmera · <b>Clique</b> atirar/socar · <b>Shift</b> correr/turbo<br>
+    <b>Espaço</b> pular/freio de mão · <b>E</b> entrar/sair de veículo · <b>F</b> interagir (lojas, missões, hospital)<br>
+    <b>Q</b> trocar arma · <b>H</b> kit médico · <b>Tab</b> ou <b>I</b> inventário
+  </div>
+  <button id="play">JOGAR</button>
+  <p class="sub small">Procure os marcadores coloridos no mapa: V concessionária, A armas, + hospital, P delegacia, ! missões.</p>
+</div>
+
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="btns">
+    <button data-k="Mouse0" class="big">🔫</button>
+    <button data-k="Space">⤒</button>
+    <button data-k="ShiftLeft">⚡</button>
+    <button data-k="KeyE">E</button>
+    <button data-k="KeyF">F</button>
+    <button data-k="KeyQ">🔁</button>
+    <button data-k="Tab">🎒</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
