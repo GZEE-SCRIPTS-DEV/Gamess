@@ -503,27 +503,31 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const cv=$('c');
-cv.addEventListener('mousedown',e=>{if(e.button===0){keys.Mouse0=1;once.Mouse0=1}});
+cv.addEventListener('mousedown',e=>{if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;if(e.button===0){keys.Mouse0=1;once.Mouse0=1}});
 addEventListener('mouseup',e=>{if(e.button===0)keys.Mouse0=0});
 cv.addEventListener('click',()=>{if(!mobile&&started&&!paused&&!document.pointerLockElement)cv.requestPointerLock()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement){look.yaw-=e.movementX*.0026;look.pitch=clamp(look.pitch+e.movementY*.0026,-.35,1.1);look.idle=0}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-/* toque: olhar com o dedo livre, joystick e botões */
+/* toque (Pointer Events): olhar com o dedo livre, joystick e botões */
+const isTouch=e=>e.pointerType==='touch'||e.pointerType==='pen';
+cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); /* evita mouse simulado/scroll */
 let lookId=null,lx=0,ly=0;
-cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(lookId===null){lookId=t.identifier;lx=t.clientX;ly=t.clientY}},{passive:true});
-cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===lookId){look.yaw-=(t.clientX-lx)*.006;look.pitch=clamp(look.pitch+(t.clientY-ly)*.005,-.35,1.1);lx=t.clientX;ly=t.clientY;look.idle=0}},{passive:true});
-const tEnd=e=>{for(const t of e.changedTouches)if(t.identifier===lookId)lookId=null};
-cv.addEventListener('touchend',tEnd);cv.addEventListener('touchcancel',tEnd);
+cv.addEventListener('pointerdown',e=>{if(!isTouch(e)||lookId!==null)return;lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;look.yaw-=(e.clientX-lx)*.006;look.pitch=clamp(look.pitch+(e.clientY-ly)*.005,-.35,1.1);lx=e.clientX;ly=e.clientY;look.idle=0});
+const lookEnd=e=>{if(e.pointerId===lookId)lookId=null};
+cv.addEventListener('pointerup',lookEnd);cv.addEventListener('pointercancel',lookEnd);
 const stick=$('stick'),knob=$('knob');let stickId=null;
-function stickMove(t){const r=stick.getBoundingClientRect();let dx=(t.clientX-r.left-60)/50,dy=(t.clientY-r.top-60)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}tv.x=dx;tv.y=dy;knob.style.transform=`translate(${dx*35}px,${dy*35}px)`}
-stick.addEventListener('touchstart',e=>{e.preventDefault();stickId=e.changedTouches[0].identifier;stickMove(e.changedTouches[0])},{passive:false});
-stick.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===stickId)stickMove(t)},{passive:false});
-const sEnd=e=>{for(const t of e.changedTouches)if(t.identifier===stickId){stickId=null;tv.x=tv.y=0;knob.style.transform=''}};
-stick.addEventListener('touchend',sEnd);stick.addEventListener('touchcancel',sEnd);
+function stickMove(e){const r=stick.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/50,dy=(e.clientY-r.top-r.height/2)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}tv.x=dx;tv.y=dy;knob.style.transform=`translate(${dx*35}px,${dy*35}px)`}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch(_){}stickMove(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId){e.preventDefault();stickMove(e)}});
+const sEnd=e=>{if(e.pointerId===stickId){stickId=null;tv.x=tv.y=0;knob.style.transform=''}};
+stick.addEventListener('pointerup',sEnd);stick.addEventListener('pointercancel',sEnd);stick.addEventListener('lostpointercapture',sEnd);
 document.querySelectorAll('#touch [data-k]').forEach(b=>{
   const k=b.dataset.k;
-  b.addEventListener('touchstart',e=>{e.preventDefault();keys[k]=1;once[k]=1},{passive:false});
-  const up=e=>{e.preventDefault();keys[k]=0};b.addEventListener('touchend',up);b.addEventListener('touchcancel',up);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}keys[k]=1;once[k]=1});
+  const up=e=>{e.preventDefault();keys[k]=0};
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
 });
 if(mobile||'ontouchstart' in window)document.body.classList.add('touch');
 
