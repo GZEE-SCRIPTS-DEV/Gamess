@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Low-Poly City</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="errors.js"></script>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-gun" viewBox="0 0 24 24"><path d="M2 8h15l2 2v3h-6l-1 5H8l1-5H2z"/><path d="M5 11h6"/></symbol>
+<symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/><path d="M8 20h8"/></symbol>
+<symbol id="i-run" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M3 16l2-7h14l2 7v3h-3v-2H6v2H3z"/><path d="M6 13h12"/><circle cx="7.5" cy="15.5" r=".8"/><circle cx="16.5" cy="15.5" r=".8"/></symbol>
+<symbol id="i-use" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.5 7.1 18.2 8 12.7 4 8.8 9.5 8z"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+<symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-fist" viewBox="0 0 24 24"><path d="M7 12V8a1.5 1.5 0 0 1 3 0v2M10 10V6.5a1.5 1.5 0 0 1 3 0V10M13 10V7.5a1.5 1.5 0 0 1 3 0V11M16 11a1.5 1.5 0 0 1 3 0v2a6 6 0 0 1-6 6h-2a5 5 0 0 1-4-2l-2-3 2-1 2 2"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-gas" viewBox="0 0 24 24"><path d="M8 3h8l2 14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path d="M9 8h6M9.5 12h5"/></symbol>
+<symbol id="i-brake" viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="6" rx="2"/><path d="M12 3v3M12 18v3"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-9 9a2.5 2.5 0 0 1-4-4l9-9z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</defs></svg>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="top"><div id="money">$0</div><div id="stars"></div><div id="clock">08:00</div><div id="street"></div><button id="phonebtn"><svg class="ic"><use href="#i-phone"/></svg><span id="pbadge"></span></button></div>
+  <div id="mission"></div>
+  <div id="gps"></div>
+  <div id="ev"></div>
+  <canvas id="map" width="160" height="160"></canvas>
+  <div id="bars">
+    <div class="bar"><i id="hp"></i></div>
+    <div class="bar arm" style="display:none"><i id="ar"></i></div>
+    <div id="wpn"></div>
+    <div id="veh"></div>
+  </div>
+  <div id="cross"></div>
+  <div id="prompt"></div>
+  <div id="radio"></div>
+  <div id="toast"></div>
+  <div id="msg"></div>
+  <div id="hit"></div>
+</div>
+
+<div id="inv" class="panel hidden"></div>
+<div id="shop" class="panel hidden"></div>
+<div id="phone" class="panel hidden"></div>
+<div id="lock" class="hidden"><div class="lk"><h3>Arrombar caixa eletrônico</h3><p>Pare o pino na zona verde. Erre 3 vezes e a chave mestre quebra.</p><canvas id="lkc" width="360" height="120"></canvas><div class="lkb"><button id="lkb" class="primary">TRAVAR PINO</button><button id="lkx">Desistir</button></div></div></div>
+<div id="uibar" class="hidden"><span id="uisel">Toque num grupo e arraste</span><label>Tamanho <input id="uisz" type="range" min="50" max="180" value="100"></label><button id="uireset">Restaurar</button><button id="uidone" class="primary">Concluir</button></div>
+<div id="wheel" class="hidden"><canvas id="wc" width="460" height="460"></canvas></div>
+<div id="rot">Gire o aparelho para jogar em tela cheia</div>
+<div id="bigmap" class="hidden">
+  <div class="pcard">
+    <div class="ptabs"><button data-t="map" class="on">Mapa</button><button data-t="items">Itens</button><button data-t="opts">Opções</button><button data-t="help">Ajuda</button><button data-t="secrets">Segredos</button></div>
+    <div id="pmap"><div class="mapwrap"><canvas id="bm" width="640" height="640"></canvas><div class="mapz"><button id="mzi">+</button><button id="mzo">−</button><button id="mzc">◎</button></div></div><div id="legend"></div></div>
+    <div class="mapbtns" id="mapbtns"><span>Toque no mapa para marcar o GPS · arraste para mover · gire a roda ou use pinça para dar zoom</span><button id="bmclear">Limpar GPS</button></div>
+    <div id="pbody" class="hidden"></div>
+    <div class="pfoot"><button id="bmclose" class="primary">Continuar</button><button id="psave">Salvar</button><button id="pquit">Menu inicial</button></div>
+  </div>
+</div>
+
+<div id="start">
+  <div class="smenu">
+    <h1>LOW-POLY CITY</h1>
+    <p class="sub">Mundo aberto 3D · cidade, montanhas e mar</p>
+    <input id="pname" maxlength="16" placeholder="Nome do seu personagem" autocomplete="off">
+    <button id="play">SINGLE PLAYER</button>
+<button class="ghost" disabled>Online — em desenvolvimento</button>
+<button id="settingsBtn" class="ghost">Configurações</button>
+<div id="menuSettings" class="keys hidden"></div>
+<button id="creditsBtn" class="ghost">Créditos</button>
+<div id="creditsBox" class="keys hidden">GzeeScriptsDev — Desenvolvedor geral<br>Claude (Anthropic) — Analista de erros<br>Matheus Ferreira — Beta tester</div>
+    <button id="howto" class="ghost">Como jogar</button>
+    <button id="newgame" class="ghost">Novo jogo</button>
+    <div id="howbox" class="keys hidden">
+      <b>WASD</b> mover · <b>Mouse</b> câmera · <b>Clique</b> atirar · <b>Shift</b> correr/turbo<br>
+      <b>Espaço</b> pular / freio de mão / grau na moto · <b>E</b> entrar e sair · <b>F</b> interagir · <b>G</b> buzina<br>
+      <b>Segure Q</b> roda de armas · <b>B</b> colete · <b>H</b> lanche · <b>V</b> 1ª pessoa · <b>P</b> celular · <b>M / Tab / Esc</b> pausa e mapa
+    </div>
+    <p class="sub small">Entre nos prédios pelas portas. Explore a ilha, as montanhas, o mar... e fique longe de águas profundas.</p>
+  </div>
+</div>
+
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="carctl">
+    <div class="steer"><button data-k="KeyA"><svg><use href="#i-left"/></svg></button><button data-k="KeyD"><svg><use href="#i-right"/></svg></button></div>
+    <div class="pedals"><button data-k="KeyS" class="brk"><svg><use href="#i-brake"/></svg><i>FREIO</i></button><button data-k="KeyW" class="gas"><svg><use href="#i-gas"/></svg><i>ACELERA</i></button></div>
+  </div>
+  <div class="btns">
+    <button data-k="Mouse0" class="big"><svg><use href="#i-gun"/></svg></button>
+    <button data-k="Space"><svg><use href="#i-jump"/></svg></button>
+    <button data-k="ShiftLeft"><svg><use href="#i-run"/></svg></button>
+    <button data-k="KeyE"><svg><use href="#i-car"/></svg><i>E</i></button>
+    <button data-k="KeyF"><svg><use href="#i-use"/></svg><i>F</i></button>
+    <button data-k="KeyQ"><svg><use href="#i-swap"/></svg></button>
+    <button data-k="KeyV"><svg><use href="#i-eye"/></svg></button>
+    <button data-k="KeyG"><svg><use href="#i-horn"/></svg></button>
+    <button data-k="KeyP"><svg><use href="#i-phone"/></svg></button>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="world/core.js"></script>
+<script src="world/terrain.js"></script>
+<script src="world/roads.js"></script>
+<script src="world/buildings.js"></script>
+<script src="world/airport.js"></script>
+<script src="world/scenery.js"></script>
+<script src="world/expansion.js"></script>
+<script src="world/environment.js"></script>
+<script src="main.js"></script>
+<script src="vehicles.js"></script>
+<script src="systems.js"></script>
+<script src="world/coast-traffic.js"></script>
+<script src="ui/core.js"></script>
+<script src="ui/map.js"></script>
+<script src="ui/hud-editor.js"></script>
+<script src="ui/lowgram.js"></script>
+<script src="ui/lowzap.js"></script>
+<script src="ui/internet.js"></script>
+<script src="story/northvale.js"></script>
+<script src="story/campaign.js"></script>
+<script src="story/characters.js"></script>
+<script src="story/actors.js"></script>
+<script src="ui/save.js"></script>
+</body>
+</html>

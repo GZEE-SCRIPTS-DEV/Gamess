@@ -70,3 +70,6 @@
 - Estação aberta explorável em Northvale, bancos, postes, colisões e mapa.
 - Objetivo do prólogo deslocado para a estação e introdução com três legendas.
 - Validação estática; teste visual pendente.
+
+## Correção de publicação
+Index autossuficiente com scripts e CSS incorporados; módulos originais preservados em index-modular.html.
