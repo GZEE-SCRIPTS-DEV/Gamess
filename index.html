@@ -227,6 +227,12 @@ svg.ic.sm{width:12px;height:12px;stroke:#16a34a;margin:0}
 
 #cinematicText{position:fixed;inset:0;z-index:999;pointer-events:none;display:grid;place-items:end center;padding:0 15px 12vh;border-top:8vh solid #000;border-bottom:8vh solid #000;color:white;font-size:clamp(18px,3vw,32px);text-shadow:0 2px 6px black}#cinematicText[hidden]{display:none}
 
+
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+#c,#hud,#touch,#start{position:fixed;inset:0;width:100vw;height:100vh;width:100dvw;height:100dvh;max-width:none;max-height:none}
+#start{touch-action:pan-y;overflow-y:auto;justify-content:safe center;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+#start>*{flex-shrink:0}
+@media (orientation:landscape) and (max-height:600px){#start{gap:7px}#start h1{font-size:clamp(24px,7vh,44px)}#play{padding:9px 32px;font-size:17px}#start button.ghost{padding:6px 20px}#start .sub{font-size:13px}}
 </style>
 </head>
 <body>
@@ -350,8 +356,9 @@ const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),anti
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.shadowMap.enabled=!mobile;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x88aacc,120,1000);
 const camera=new THREE.PerspectiveCamera(65,1,.1,1900);
-const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
-addEventListener('resize',resize);resize();
+const resize=()=>{const w=Math.max(1,renderer.domElement.clientWidth||document.documentElement.clientWidth||innerWidth),h=Math.max(1,renderer.domElement.clientHeight||document.documentElement.clientHeight||innerHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+const refreshViewport=()=>{resize();requestAnimationFrame(resize);setTimeout(resize,250);setTimeout(resize,700)};
+addEventListener('resize',refreshViewport);addEventListener('orientationchange',refreshViewport);document.addEventListener('fullscreenchange',refreshViewport);window.visualViewport?.addEventListener('resize',refreshViewport);resize();
 const hemi=new THREE.HemisphereLight(0xffffff,0x556655,.6),sun=new THREE.DirectionalLight(0xffffff,1);
 sun.castShadow=!mobile;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0008;
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:300});scene.add(hemi,sun,sun.target);
@@ -1848,7 +1855,7 @@ function update(dt){
   /* respawn de população e polícia */
   if(peds.length<PEDN)spawnPed();
   if(cops.filter(c=>c.patrol&&!c.dead).length<PATN){const q=sidewalkPoint(P.x,P.z,60,110);spawnCop(q.x,q.z,1)}
-  while(cars.filter(c=>c.kind==='traffic').length<TRN)spawnTraffic();
+  if(Math.abs(P.x)<HALF && Math.abs(P.z)<HALF){for(let attempt=0;attempt<2 && cars.filter(c=>c.kind==='traffic').length<TRN;attempt++)spawnTraffic();}
   spawnT-=dt;const pc=cars.filter(c=>c.kind==='police'&&!c.dead).length;
   if(S.wanted&&pc<Math.min(1+S.wanted,6)&&spawnT<=0){
     spawnT=3.5;const c=spawnCar('police',0,0,0,'police');
@@ -2675,9 +2682,9 @@ addEventListener('keyup',e=>{if(e.target&&e.target.tagName==='INPUT')e.stopImmed
 /* ---------- tela cheia automática ao deitar o celular ---------- */
 const isLand=()=>matchMedia('(orientation:landscape)').matches;
 function tryFS(){const e=document.documentElement;if(document.fullscreenElement||!e.requestFullscreen)return;try{e.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape')}catch(_){}}).catch(()=>{})}catch(_){}}
-addEventListener('orientationchange',()=>setTimeout(()=>{if(started&&isLand())tryFS()},200));
-addEventListener('resize',()=>{if(started&&mobile&&isLand())tryFS()});
-document.addEventListener('touchend',()=>{if(started&&mobile&&isLand()&&!document.fullscreenElement)tryFS()},{passive:true});
+
+// Fullscreen is available manually in settings.
+
 
 /* ---------- tela inicial (câmera orbitando a ilha) ---------- */
 let menuT=0;
@@ -2688,7 +2695,7 @@ updCam=function(dt){
 };
 $('play').addEventListener('click',()=>{
   const nm=($('pname').value||'').trim();if(nm){S.name=nm.slice(0,16);ROSTER[0].name=S.name;ROSTER[0].handle='@'+S.name.toLowerCase().replace(/[^a-z]+/g,'_')}
-  document.body.classList.add('playing');tryFS();save();
+  document.body.classList.add('playing');if(!mobile)tryFS();save();
 });
 $('newgame').addEventListener('click',()=>{if(confirm('Apagar o progresso salvo e começar um novo jogo?')){try{localStorage.removeItem('lpc');localStorage.removeItem('lpc.story')}catch(e){}location.reload()}});
 $('howto').addEventListener('click',()=>$('howbox').classList.toggle('hidden'));
